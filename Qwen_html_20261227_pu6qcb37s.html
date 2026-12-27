@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bee Swarm Hub — Фан-сайт по Bee Swarm Simulator</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+  body {
+    background: linear-gradient(135deg,#ffd54f 0%,#ffb300 50%,#4a2c00 100%);
+    min-height:100vh; color:#2b1800; overflow-x:hidden;
+  }
+  header {
+    text-align:center; padding:40px 20px; position:relative;
+  }
+  header h1 {
+    font-size:3em; color:#fff; text-shadow:3px 3px 0 #2b1800;
+    letter-spacing:2px;
+  }
+  header p { color:#fff; margin-top:10px; font-size:1.2em; }
+  .bee {
+    display:inline-block; font-size:2em;
+    animation: fly 3s ease-in-out infinite;
+  }
+  @keyframes fly {
+    0%,100% { transform:translateY(0) rotate(-5deg); }
+    50% { transform:translateY(-15px) rotate(5deg); }
+  }
+  nav {
+    display:flex; justify-content:center; gap:15px; flex-wrap:wrap;
+    background:rgba(43,24,0,0.85); padding:15px;
+  }
+  nav a {
+    color:#ffd54f; text-decoration:none; padding:8px 18px;
+    border:2px solid #ffd54f; border-radius:20px; transition:.3s;
+    font-weight:bold;
+  }
+  nav a:hover { background:#ffd54f; color:#2b1800; }
+  main { max-width:1100px; margin:30px auto; padding:0 20px; }
+  section {
+    background:rgba(255,255,255,0.95); border-radius:20px;
+    padding:30px; margin-bottom:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    border:3px solid #2b1800;
+  }
+  section h2 {
+    color:#2b1800; border-bottom:3px dashed #ffb300;
+    padding-bottom:10px; margin-bottom:20px;
+  }
+  .grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:15px;
+  }
+  .card {
+    background:linear-gradient(135deg,#fff8e1,#ffe082);
+    border:2px solid #2b1800; border-radius:12px;
+    padding:15px; text-align:center; transition:.3s; cursor:pointer;
+  }
+  .card:hover { transform:translateY(-5px) scale(1.03); box-shadow:0 8px 20px rgba(0,0,0,0.2); }
+  .card .emoji { font-size:2.5em; }
+  .card h3 { margin:8px 0 4px; color:#2b1800; }
+  .card small { color:#5d4037; }
+  .calc { display:flex; flex-direction:column; gap:12px; max-width:400px; margin:0 auto; }
+  .calc input, .calc select {
+    padding:10px; border:2px solid #2b1800; border-radius:8px;
+    font-size:1em;
+  }
+  .calc button {
+    background:#2b1800; color:#ffd54f; padding:12px;
+    border:none; border-radius:8px; font-weight:bold; cursor:pointer;
+    font-size:1em;
+  }
+  .calc button:hover { background:#ffb300; color:#2b1800; }
+  #result {
+    background:#fff8e1; padding:15px; border-radius:8px;
+    text-align:center; font-weight:bold; border:2px dashed #ffb300;
+    min-height:50px;
+  }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th, td { padding:10px; border-bottom:1px solid #ffb300; text-align:left; }
+  th { background:#2b1800; color:#ffd54f; }
+  tr:hover { background:#fff8e1; }
+  footer {
+    text-align:center; padding:20px; color:#fff;
+    background:rgba(43,24,0,0.9);
+  }
+  footer a { color:#ffd54f; }
+  .honeycomb {
+    position:absolute; top:10px; right:20px; font-size:4em; opacity:0.3;
+  }
+</style>
+</head>
+<body>
+
+<div class="honeycomb">🍯</div>
+
+<header>
+  <h1><span class="bee">🐝</span> Bee Swarm Hub <span class="bee">🐝</span></h1>
+  <p>Твой главный фан-сайт по Bee Swarm Simulator</p>
+</header>
+
+<nav>
+  <a href="#bees">Пчёлы</a>
+  <a href="#fields">Поля</a>
+  <a href="#calc">Калькулятор</a>
+  <a href="#quests">Квесты</a>
+  <a href="#tips">Советы</a>
+</nav>
+
+<main>
+
+<section id="bees">
+  <h2>🐝 База пчёл</h2>
+  <div class="grid" id="beesGrid"></div>
+</section>
+
+<section id="fields">
+  <h2>🌻 Поля и их бонусы</h2>
+  <table>
+    <tr><th>Поле</th><th>Тип</th><th>Особенность</th></tr>
+    <tr><td>🌼 Sunflower</td><td>Базовое</td><td>Стартовое поле, много мёда</td></tr>
+    <tr><td>🌸 Dandelion</td><td>Базовое</td><td>Хорошо для новичков</td></tr>
+    <tr><td>🌺 Mushroom</td><td>Среднее</td><td>Бонус к конверсии</td></tr>
+    <tr><td>🌻 Blue Flower</td><td>Среднее</td><td>Синий нектар</td></tr>
+    <tr><td>🌺 Clover</td><td>Среднее</td><td>Зелёный нектар</td></tr>
+    <tr><td>🌸 Spider</td><td>Опасное</td><td>Много врагов, редкие дропы</td></tr>
+    <tr><td>🌺 Bamboo</td><td>Продвинутое</td><td>Высокий уровень</td></tr>
+    <tr><td>🌻 Strawberry</td><td>Продвинутое</td><td>Красный нектар</td></tr>
+    <tr><td>🌺 Coconut</td><td>Элитное</td><td>Огромные награды</td></tr>
+    <tr><td>🌸 Pine Tree</td><td>Элитное</td><td>Для поздней игры</td></tr>
+    <tr><td>🌺 Cactus</td><td>Элитное</td><td>Сложные враги</td></tr>
+    <tr><td>🌻 Pumpkin</td><td>Элитное</td><td>Ивентовое поле</td></tr>
+    <tr><td>🌸 Winter</td><td>Ивент</td><td>Зимний ивент</td></tr>
+  </table>
+</section>
+
+<section id="calc">
+  <h2>🍯 Калькулятор мёда</h2>
+  <p style="margin-bottom:15px;">Прикинь, сколько мёда ты соберёшь за сессию:</p>
+  <div class="calc">
+    <input type="number" id="beesCount" placeholder="Кол-во пчёл" value="50">
+    <select id="fieldType">
+      <option value="1">Базовое поле (x1)</option>
+      <option value="1.5">Среднее поле (x1.5)</option>
+      <option value="2.5">Продвинутое поле (x2.5)</option>
+      <option value="4">Элитное поле (x4)</option>
+    </select>
+    <input type="number" id="minutes" placeholder="Минут фармим" value="30">
+    <button onclick="calcHoney()">Посчитать 🍯</button>
+    <div id="result">Введи данные и жми кнопку</div>
+  </div>
+</section>
+
+<section id="quests">
+  <h2>📜 Ежедневные квесты</h2>
+  <p>Чек-лист на сегодня (отмечай выполненное):</p>
+  <ul style="list-style:none; margin-top:15px;">
+    <li><label><input type="checkbox"> Собрать 10 000 мёда</label></li>
+    <li><label><input type="checkbox"> Победить 5 врагов</label></li>
+    <li><label><input type="checkbox"> Сконвертировать мёд 3 раза</label></li>
+    <li><label><input type="checkbox"> Использовать 5 бустов</label></li>
+    <li><label><input type="checkbox"> Посетить 3 разных поля</label></li>
+    <li><label><input type="checkbox"> Сделать 1 бесплатный подарок от ончонера</label></li>
+  </ul>
+</section>
+
+<section id="tips">
+  <h2>💡 Советы для новичков</h2>
+  <ul style="line-height:1.8;">
+    <li>🐝 Собирай пчёл одного цвета — бонус к конверсии растёт.</li>
+    <li>🍯 Не трать Royal Jelly зря — копи на Mythic пчёл.</li>
+    <li>🌻 Прокачивай поля постепенно: от Sunflower к Pine Tree.</li>
+    <li>⚡ Использай Wind Shelters для ускорения полёта.</li>
+    <li>🎁 Заходи каждый день — награды за логин очень ценные.</li>
+    <li>🐻 Bear Bearly даёт хорошие квесты — не игнорируй NPC.</li>
+    <li>🌟 Red пчёлы = атака, Blue = конверсия, Yellow = сбор. Миксуй!</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>🐝 Bee Swarm Hub — фан-проект. Не аффилирован с Roblox или onegamer.</p>
+  <p>Играй честно — это веселее! © 2026</p>
+</footer>
+
+<script>
+const bees = [
+  {n:"Common Bee", e:"🐝", r:"Обычная"},
+  {n:"Rare Bee", e:"🐝", r:"Редкая"},
+  {n:"Epic Bee", e:"🐝", r:"Эпическая"},
+  {n:"Legendary Bee", e:"🐝", r:"Легендарная"},
+  {n:"Gifted Bee", e:"🎁", r:"Подарочная"},
+  {n:"Shimmer Bee", e:"✨", r:"Мифическая"},
+  {n:"Cobalt Bee", e:"💎", r:"Синяя"},
+  {n:"Crimson Bee", e:"🔴", r:"Красная"},
+  {n:"Golden Bee", e:"👑", r:"Золотая"},
+  {n:"Photon Bee", e:"⚡", r:"Фотонная"},
+  {n:"Baby Bee", e:"🍼", r:"Малыш"},
+  {n:"Riley Bee", e:"🌾", r:"Райли"},
+  {n:"Bucko Bee", e:"💙", r:"Буко"},
+  {n:"Mondo Chick", e:"🐣", r:"Мондо"}
+];
+const grid = document.getElementById('beesGrid');
+bees.forEach(b => {
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = `<div class="emoji">${b.e}</div><h3>${b.n}</h3><small>${b.r}</small>`;
+  grid.appendChild(c);
+});
+
+function calcHoney() {
+  const bees = +document.getElementById('beesCount').value || 0;
+  const mult = +document.getElementById('fieldType').value;
+  const min = +document.getElementById('minutes').value || 0;
+  const honey = Math.round(bees * mult * min * 15);
+  document.getElementById('result').innerHTML =
+    `🍯 Примерно <b style="font-size:1.5em;color:#ff6f00;">${honey.toLocaleString()}</b> мёда за сессию!`;
+}
+</script>
+
+</body>
+</html>
