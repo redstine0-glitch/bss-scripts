@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeeScripts — Скрипты для Bee Swarm Simulator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bg-dark: #0f0f15;
+    --bg-card: #1a1a24;
+    --bg-card-hover: #22222e;
+    --honey: #ffc107;
+    --honey-dark: #e0a800;
+    --honey-glow: rgba(255, 193, 7, 0.3);
+    --text: #f5f5f5;
+    --text-dim: #a0a0b0;
+    --accent: #ff6b35;
+    --success: #4caf50;
+    --danger: #e74c3c;
+    --border: #2a2a3a;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  
+  .hex-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+    opacity: 0.08;
+    background-image: 
+      radial-gradient(circle at 20% 30%, var(--honey) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, var(--accent) 0%, transparent 40%);
+  }
+  
+  .hex-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'><path d='M30 0 L60 15 L60 37 L30 52 L0 37 L0 15 Z' fill='none' stroke='%23ffc107' stroke-width='1'/></svg>");
+    animation: float 20s linear infinite;
+  }
+  
+  @keyframes float {
+    from { background-position: 0 0; }
+    to { background-position: 60px 52px; }
+  }
+  
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 15, 21, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--honey);
+    text-decoration: none;
+  }
+  
+  .logo-icon {
+    font-size: 2rem;
+    animation: buzz 2s ease-in-out infinite;
+  }
+  
+  @keyframes buzz {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-3px) rotate(5deg); }
+  }
+  
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    align-items: center;
+  }
+  
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+    font-weight: 500;
+  }
+  
+  .nav-links a:hover { color: var(--honey); }
+  
+  .hero {
+    padding: 6rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+  }
+  
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--honey), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 40px var(--honey-glow);
+  }
+  
+  .hero p {
+    font-size: 1.25rem;
+    color: var(--text-dim);
+    max-width: 700px;
+    margin: 0 auto 2rem;
+  }
+  
+  .hero-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .btn {
+    padding: 0.9rem 2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    font-size: 1rem;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--honey), var(--honey-dark));
+    color: #000;
+    box-shadow: 0 4px 20px var(--honey-glow);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px var(--honey-glow);
+  }
+  
+  .btn-secondary {
+    background: transparent;
+    color: var(--honey);
+    border: 2px solid var(--honey);
+  }
+  
+  .btn-secondary:hover {
+    background: var(--honey);
+    color: #000;
+  }
+  
+  .btn-add {
+    background: linear-gradient(135deg, var(--success), #2e7d32);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.3);
+  }
+  
+  .btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(76, 175, 80, 0.5);
+  }
+  
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    max-width: 1000px;
+    margin: 4rem auto;
+    padding: 0 2rem;
+  }
+  
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  
+  .stat-card:hover {
+    border-color: var(--honey);
+    transform: translateY(-5px);
+  }
+  
+  .stat-number {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--honey);
+    margin-bottom: 0.5rem;
+  }
+  
+  .stat-label {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+  
+  section {
+    padding: 4rem 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--honey);
+  }
+  
+  .section-subtitle {
+    text-align: center;
+    color: var(--text-dim);
+    margin-bottom: 3rem;
+    font-size: 1.1rem;
+  }
+  
+  .filters {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 2rem;
+    align-items: center;
+  }
+  
+  .filter-btn {
+    padding: 0.5rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+  }
+  
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--honey);
+    color: #000;
+    border-color: var(--honey);
+  }
+  
+  .filter-btn.add-filter {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+    font-weight: 600;
+  }
+  
+  .filter-btn.add-filter:hover {
+    background: #2e7d32;
+    color: #fff;
+  }
+  
+  .scripts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .script-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .script-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--honey), var(--accent));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  
+  .script-card.user-script::before {
+    background: linear-gradient(90deg, var(--success), #66bb6a);
+  }
+  
+  .script-card:hover {
+    border-color: var(--honey);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(255, 193, 7, 0.15);
+  }
+  
+  .script-card:hover::before { transform: scaleX(1); }
+  
+  .script-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+    gap: 0.5rem;
+  }
+  
+  .script-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--honey);
+    margin-bottom: 0.25rem;
+    word-break: break-word;
+  }
+  
+  .script-tag {
+    background: rgba(255, 193, 7, 0.15);
+    color: var(--honey);
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  
+  .script-tag.user-tag {
+    background: rgba(76, 175, 80, 0.15);
+    color: var(--success);
+  }
+  
+  .script-desc {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    min-height: 3rem;
+    word-break: break-word;
+  }
+  
+  .script-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  
+  .script-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  
+  .script-code {
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.85rem;
+    max-height: 180px;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+    color: #c9d1d9;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  
+  .script-code::-webkit-scrollbar { width: 6px; }
+  .script-code::-webkit-scrollbar-track { background: #0a0a10; }
+  .script-code::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  
+  .script-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .btn-small {
+    flex: 1;
+    padding: 0.6rem;
+    background: var(--bg-card-hover);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+  }
+  
+  .btn-small:hover {
+    background: var(--honey);
+    color: #000;
+    border-color: var(--honey);
+  }
+  
+  .btn-small.copied {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+  
+  .btn-small.danger:hover {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  
+  /* Модалка */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: fadeIn 0.3s;
+  }
+  
+  .modal-overlay.active { display: flex; }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 700px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: slideUp 0.4s;
+  }
+  
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  .modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 1.5rem;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    transition: all 0.3s;
+  }
+  
+  .modal-close:hover {
+    background: var(--bg-card-hover);
+    color: var(--danger);
+  }
+  
+  .modal-title {
+    font-size: 1.75rem;
+    color: var(--honey);
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+  
+  .modal-subtitle {
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+  
+  .form-label {
+    display: block;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  
+  .form-label .required {
+    color: var(--danger);
+  }
+  
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    outline: none;
+  }
+  
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--honey);
+    box-shadow: 0 0 0 3px var(--honey-glow);
+  }
+  
+  .form-textarea {
+    font-family: 'Consolas', 'Monaco', monospace;
+    min-height: 200px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  
+  .form-hint {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .form-actions .btn { flex: 1; min-width: 150px; justify-content: center; }
+  
+  .btn-cancel {
+    background: var(--bg-card-hover);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  
+  .btn-cancel:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-dim);
+  }
+  
+  .empty-state-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+  
+  .empty-state h3 {
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--success);
+    color: #fff;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transform: translateX(400px);
+    transition: transform 0.4s;
+    z-index: 2000;
+    font-weight: 600;
+  }
+  
+  .toast.show { transform: translateX(0); }
+  .toast.error { background: var(--danger); }
+  
+  /* FAQ */
+  .faq-list { max-width: 800px; margin: 0 auto; }
+  
+  .faq-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  
+  .faq-item:hover { border-color: var(--honey); }
+  
+  .faq-question {
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    color: var(--text);
+  }
+  
+  .faq-question::after {
+    content: '+';
+    font-size: 1.5rem;
+    color: var(--honey);
+    transition: transform 0.3s;
+  }
+  
+  .faq-item.open .faq-question::after { transform: rotate(45deg); }
+  
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    padding: 0 1.5rem;
+    color: var(--text-dim);
+  }
+  
+  .faq-item.open .faq-answer {
+    max-height: 500px;
+    padding: 0 1.5rem 1.25rem;
+  }
+  
+  .warning {
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 193, 7, 0.1));
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+    display: flex;
+    gap: 1rem;
+    align-items: start;
+  }
+  
+  .warning-icon { font-size: 2rem; flex-shrink: 0; }
+  .warning h3 { color: var(--accent); margin-bottom: 0.5rem; }
+  .warning p { color: var(--text-dim); font-size: 0.95rem; }
+  
+  footer {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    margin-top: 4rem;
+  }
+  
+  .footer-content { max-width: 1200px; margin: 0 auto; }
+  
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+  
+  .footer-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  
+  .footer-links a:hover { color: var(--honey); }
+  
+  .copyright {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+  
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    nav { padding: 1rem; }
+    .hero { padding: 3rem 1rem 2rem; }
+    section { padding: 2rem 1rem; }
+    .modal { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hex-bg"></div>
+
+<nav>
+  <a href="#" class="logo">
+    <span class="logo-icon">🐝</span>
+    <span>BeeScripts</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#scripts">Скрипты</a></li>
+    <li><a href="#" onclick="openModal(); return false;" style="color: var(--success);">➕ Добавить</a></li>
+    <li><a href="#guide">Гайд</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <h1>Скрипты для Bee Swarm Simulator</h1>
+  <p>Коллекция Lua-скриптов для автоматизации геймплея в Roblox. Добавляй свои скрипты и делись с другими!</p>
+  <div class="hero-buttons">
+    <a href="#scripts" class="btn btn-primary">🍯 Смотреть скрипты</a>
+    <button class="btn btn-add" onclick="openModal()">➕ Добавить свой скрипт</button>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-number" id="statScripts">0</div>
+    <div class="stat-label">Скриптов в каталоге</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="statUser">0</div>
+    <div class="stat-label">Твоих скриптов</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" data-target="15800">0</div>
+    <div class="stat-label">Пользователей</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" data-target="24">0</div>
+    <div class="stat-label">Часа обновлений</div>
+  </div>
+</div>
+
+<section id="scripts">
+  <h2 class="section-title">📜 Каталог скриптов</h2>
+  <p class="section-subtitle">Выбирай категорию или добавь свой скрипт</p>
+  
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Все</button>
+    <button class="filter-btn" data-filter="farm">🍯 Автофарм</button>
+    <button class="filter-btn" data-filter="tp">🚀 Телепорты</button>
+    <button class="filter-btn" data-filter="auto">⚡ Авто-сбор</button>
+    <button class="filter-btn" data-filter="gui">🎮 GUI-скрипты</button>
+    <button class="filter-btn" data-filter="utility">🛠️ Утилиты</button>
+    <button class="filter-btn add-filter" onclick="openModal()">➕ Добавить</button>
+  </div>
+  
+  <div class="scripts-grid" id="scriptsGrid"></div>
+</section>
+
+<section id="guide">
+  <h2 class="section-title">📖 Как использовать</h2>
+  <p class="section-subtitle">Пошаговая инструкция по запуску скриптов</p>
+  
+  <div class="warning">
+    <div class="warning-icon">⚠️</div>
+    <div>
+      <h3>Важное предупреждение</h3>
+      <p>Использование сторонних скриптов может нарушать условия использования Roblox и привести к блокировке аккаунта. Мы рекомендуем использовать скрипты только на альтернативных аккаунтах и на свой страх и риск.</p>
+    </div>
+  </div>
+  
+  <div class="scripts-grid">
+    <div class="script-card">
+      <div class="script-title">1️⃣ Установи эксплойт</div>
+      <div class="script-desc">Скачай и установи один из популярных исполнителей скриптов: Solara, Wave или FluxAngle.</div>
+    </div>
+    <div class="script-card">
+      <div class="script-title">2️⃣ Запусти Roblox</div>
+      <div class="script-desc">Открой Roblox и зайди в игру Bee Swarm Simulator. Дождись полной загрузки мира.</div>
+    </div>
+    <div class="script-card">
+      <div class="script-title">3️⃣ Вставь скрипт</div>
+      <div class="script-desc">Открой меню эксплойта, скопируй нужный скрипт и вставь его в редактор эксплойта.</div>
+    </div>
+    <div class="script-card">
+      <div class="script-title">4️⃣ Нажми Execute</div>
+      <div class="script-desc">Нажми кнопку Execute в эксплойте. Скрипт начнёт работать — наблюдай за результатом!</div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2 class="section-title">❓ Частые вопросы</h2>
+  <p class="section-subtitle">Ответы на самые популярные вопросы</p>
+  
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-question">Как добавить свой скрипт?</div>
+      <div class="faq-answer">
+        <p>Нажми зелёную кнопку «➕ Добавить свой скрипт» в шапке или рядом с фильтрами. Заполни название, описание, выбери категорию и вставь Lua-код. Скрипт сохранится в твоём браузере и появится в каталоге.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Где хранятся мои скрипты?</div>
+      <div class="faq-answer">
+        <p>Все добавленные скрипты сохраняются локально в твоём браузере (localStorage). Они останутся после перезагрузки страницы, но будут доступны только на этом устройстве и в этом браузере.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Скрипты безопасны для моего аккаунта?</div>
+      <div class="faq-answer">
+        <p>Любое использование сторонних скриптов в Roblox несёт риск бана. Рекомендуем использовать альтернативные аккаунты и не применять скрипты на основном профиле с ценными предметами.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Почему скрипт не работает?</div>
+      <div class="faq-answer">
+        <p>Roblox регулярно обновляет античит Byfron/Hyperion, из-за чего старые эксплойты перестают работать. Убедись, что используешь актуальную версию эксплойта и скрипта.</p>
+      </div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Можно ли удалить свой скрипт?</div>
+      <div class="faq-answer">
+        <p>Да! На карточках своих скриптов (отмечены зелёной меткой «👤 Твой») есть кнопка удаления в виде корзины. Нажми её и подтверди удаление.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-content">
+    <a href="#" class="logo" style="justify-content: center;">
+      <span class="logo-icon">🐝</span>
+      <span>BeeScripts</span>
+    </a>
+    <p style="color: var(--text-dim); margin-top: 1rem;">Лучшие Lua-скрипты для Bee Swarm Simulator</p>
+    <div class="footer-links">
+      <a href="#scripts">Скрипты</a>
+      <a href="#" onclick="openModal(); return false;">Добавить скрипт</a>
+      <a href="#guide">Гайд</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <p class="copyright">© 2026 BeeScripts. Не аффилирован с Roblox Corporation или Onelon.</p>
+  </div>
+</footer>
+
+<!-- Модальное окно добавления скрипта -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 class="modal-title">➕ Добавить свой скрипт</h2>
+    <p class="modal-subtitle">Заполни поля ниже — всё просто, думать не надо 😉</p>
+    
+    <form id="scriptForm" onsubmit="return saveScript(event)">
+      <div class="form-group">
+        <label class="form-label">Название скрипта <span class="required">*</span></label>
+        <input type="text" class="form-input" id="inputTitle" placeholder="Например: Super Auto Farm" maxlength="60" required>
+        <div class="form-hint">Короткое и понятное имя (до 60 символов)</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Описание <span class="required">*</span></label>
+        <input type="text" class="form-input" id="inputDesc" placeholder="Что делает скрипт?" maxlength="150" required>
+        <div class="form-hint">Одной строкой опиши, что делает скрипт (до 150 символов)</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Категория <span class="required">*</span></label>
+        <select class="form-select" id="inputCategory" required>
+          <option value="">— Выбери категорию —</option>
+          <option value="farm">🍯 Автофарм</option>
+          <option value="tp">🚀 Телепорты</option>
+          <option value="auto">⚡ Авто-сбор</option>
+          <option value="gui">🎮 GUI-скрипты</option>
+          <option value="utility">🛠️ Утилиты</option>
+        </select>
+        <div class="form-hint">Выбери одну из готовых категорий</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">Lua-код <span class="required">*</span></label>
+        <textarea class="form-textarea" id="inputCode" placeholder="-- Вставь сюда свой Lua-код
+local Players = game:GetService(&quot;Players&quot;)
+local player = Players.LocalPlayer
+
+print(&quot;Hello!&quot;)" required></textarea>
+        <div class="form-hint">Вставь готовый Lua-код. Минимум 10 символов</div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn btn-cancel" onclick="closeModal()">Отмена</button>
+        <button type="submit" class="btn btn-primary">💾 Сохранить скрипт</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Готово!</div>
+
+<script>
+// Базовые скрипты (всегда есть)
+const defaultScripts = [
+  {
+    id: 'd1',
+    title: "Auto Farm Pro",
+    tag: "farm",
+    tagLabel: "Автофарм",
+    desc: "Полный автофарм: сбор пыльцы, квесты, конвертация мёда в автоматическом режиме.",
+    code: `-- Auto Farm Pro v2.1
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+local function collectPollen()
+    for _, field in pairs(workspace.Fields:GetChildren()) do
+        if field:FindFirstChild("PollenZone") then
+            character:PivotTo(field.PollenZone.CFrame)
+            task.wait(0.5)
+        end
+    end
+end
+
+while task.wait(1) do
+    collectPollen()
+end`,
+    downloads: 3420,
+    rating: 4.8,
+    isDefault: true
+  },
+  {
+    id: 'd2',
+    title: "Teleport Hub",
+    tag: "tp",
+    tagLabel: "Телепорты",
+    desc: "Мгновенная телепортация ко всем полям, ульям, NPC и секретным локациям.",
+    code: `-- Teleport Hub
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local locations = {
+    ["Sunflower Field"] = CFrame.new(50, 10, -100),
+    ["Dandelion Field"] = CFrame.new(120, 15, -50),
+    ["Mushroom Field"] = CFrame.new(-80, 20, 150),
+    ["Hive"] = CFrame.new(0, 30, 0)
+}
+
+local function teleportTo(placeName)
+    if locations[placeName] then
+        player.Character:PivotTo(locations[placeName])
+    end
+end`,
+    downloads: 2150,
+    rating: 4.6,
+    isDefault: true
+  },
+  {
+    id: 'd3',
+    title: "Auto Collect All",
+    tag: "auto",
+    tagLabel: "Авто-сбор",
+    desc: "Автоматический сбор всех предметов на карте: мёд, нектар, подарки, яйца.",
+    code: `-- Auto Collect All
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character
+
+for _, item in pairs(workspace.Collectibles:GetDescendants()) do
+    if item:IsA("BasePart") and item.Name:match("Honey|Pollen|Gift") then
+        character:PivotTo(item.CFrame)
+        task.wait(0.1)
+    end
+end
+
+print("Сбор завершён!")`,
+    downloads: 1890,
+    rating: 4.5,
+    isDefault: true
+  },
+  {
+    id: 'd4',
+    title: "GUI Hub v3",
+    tag: "gui",
+    tagLabel: "GUI",
+    desc: "Полноценный GUI-интерфейс со всеми функциями: автофарм, TP, ESP, анти-бан.",
+    code: `-- GUI Hub v3
+local ScreenGui = Instance.new("ScreenGui")
+local Main = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+
+ScreenGui.Name = "BeeHub"
+ScreenGui.Parent = game.CoreGui
+
+Main.Size = UDim2.new(0, 300, 0, 400)
+Main.Position = UDim2.new(0.5, -150, 0.5, -200)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+Main.Parent = ScreenGui
+
+Title.Text = "🐝 Bee Hub v3"
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(255, 193, 7)
+Title.TextColor3 = Color3.fromRGB(0, 0, 0)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.Parent = Main
+
+print("GUI загружен!")`,
+    downloads: 4200,
+    rating: 4.9,
+    isDefault: true
+  },
+  {
+    id: 'd5',
+    title: "Bee ESP",
+    tag: "utility",
+    tagLabel: "Утилиты",
+    desc: "Подсветка всех пчёл, полей и редких объектов через стены с настройкой цветов.",
+    code: `-- Bee ESP
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local function createESP(obj, color)
+    local highlight = Instance.new("Highlight")
+    highlight.FillColor = color or Color3.fromRGB(255, 193, 7)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.5
+    highlight.Parent = obj
+end
+
+for _, bee in pairs(workspace.Bees:GetChildren()) do
+    createESP(bee, Color3.fromRGB(255, 200, 0))
+end
+
+print("ESP активирован")`,
+    downloads: 1650,
+    rating: 4.4,
+    isDefault: true
+  },
+  {
+    id: 'd6',
+    title: "Infinite Jump",
+    tag: "utility",
+    tagLabel: "Утилиты",
+    desc: "Бесконечный прыжок — прыгай в воздухе сколько угодно раз подряд.",
+    code: `-- Infinite Jump
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+UserInputService.JumpRequest:Connect(function()
+    if player.Character then
+        player.Character:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+print("Infinite Jump ON")`,
+    downloads: 2800,
+    rating: 4.7,
+    isDefault: true
+  }
+];
+
+// Загружаем пользовательские скрипты из localStorage
+let userScripts = JSON.parse(localStorage.getItem('beeScripts_user') || '[]');
+
+// Текущий фильтр
+let currentFilter = 'all';
+
+// Маппинг категорий
+const categoryLabels = {
+  farm: 'Автофарм',
+  tp: 'Телепорты',
+  auto: 'Авто-сбор',
+  gui: 'GUI',
+  utility: 'Утилиты'
+};
+
+// Объединение скриптов
+function getAllScripts() {
+  return [...defaultScripts, ...userScripts];
+}
+
+// Рендер
+function renderScripts(filter = 'all') {
+  currentFilter = filter;
+  const grid = document.getElementById('scriptsGrid');
+  const all = getAllScripts();
+  const filtered = filter === 'all' ? all : all.filter(s => s.tag === filter);
+  
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <div class="empty-state-icon">🐝</div>
+        <h3>Пока пусто</h3>
+        <p>В этой категории нет скриптов. Будь первым — добавь свой!</p>
+        <button class="btn btn-add" style="margin-top: 1rem;" onclick="openModal()">➕ Добавить скрипт</button>
+      </div>
+    `;
+    return;
+  }
+  
+  grid.innerHTML = filtered.map(s => `
+    <div class="script-card ${s.isDefault ? '' : 'user-script'}">
+      <div class="script-header">
+        <div style="flex: 1; min-width: 0;">
+          <div class="script-title">${escapeHtml(s.title)}</div>
+          ${!s.isDefault ? '<span class="script-tag user-tag">👤 Твой скрипт</span>' : ''}
+        </div>
+        <span class="script-tag">${categoryLabels[s.tag] || s.tag}</span>
+      </div>
+      <div class="script-desc">${escapeHtml(s.desc)}</div>
+      <div class="script-meta">
+        ${s.isDefault ? `<span>⬇️ ${(s.downloads || 0).toLocaleString('ru-RU')}</span>` : `<span>📅 ${formatDate(s.createdAt)}</span>`}
+        ${s.rating ? `<span>⭐ ${s.rating}</span>` : ''}
+        <span>📝 ${s.code.split('\n').length} строк</span>
+      </div>
+      <div class="script-code">${escapeHtml(s.code)}</div>
+      <div class="script-actions">
+        <button class="btn-small" onclick="copyCode('${s.id}', this)">📋 Копировать</button>
+        <button class="btn-small" onclick="downloadSingle('${s.id}')">💾 Скачать</button>
+        ${!s.isDefault ? `<button class="btn-small danger" onclick="deleteScript('${s.id}')">🗑️</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+  
+  updateStats();
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function formatDate(timestamp) {
+  const d = new Date(timestamp);
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+}
+
+// Фильтры
+document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderScripts(btn.dataset.filter);
+  });
+});
+
+// Модалка
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('inputTitle').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.body.style.overflow = '';
+  document.getElementById('scriptForm').reset();
+}
+
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Сохранение скрипта
+function saveScript(e) {
+  e.preventDefault();
+  
+  const title = document.getElementById('inputTitle').value.trim();
+  const desc = document.getElementById('inputDesc').value.trim();
+  const tag = document.getElementById('inputCategory').value;
+  const code = document.getElementById('inputCode').value;
+  
+  if (!title || !desc || !tag || !code.trim()) {
+    showToast('Заполни все поля!', true);
+    return false;
+  }
+  
+  if (code.trim().length < 10) {
+    showToast('Код слишком короткий (мин. 10 символов)', true);
+    return false;
+  }
+  
+  const newScript = {
+    id: 'u_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+    title: title,
+    desc: desc,
+    tag: tag,
+    tagLabel: categoryLabels[tag],
+    code: code,
+    createdAt: Date.now(),
+    isDefault: false
+  };
+  
+  userScripts.unshift(newScript);
+  saveUserScripts();
+  
+  closeModal();
+  renderScripts(currentFilter);
+  showToast('🎉 Скрипт добавлен!');
+  
+  // Прокрутка к скриптам
+  setTimeout(() => {
+    document.getElementById('scripts').scrollIntoView({ behavior: 'smooth' });
+  }, 300);
+  
+  return false;
+}
+
+function saveUserScripts() {
+  try {
+    localStorage.setItem('beeScripts_user', JSON.stringify(userScripts));
+  } catch (e) {
+    showToast('Ошибка сохранения — возможно, переполнено хранилище', true);
+  }
+}
+
+// Удаление
+function deleteScript(id) {
+  if (!confirm('Удалить этот скрипт? Это действие нельзя отменить.')) return;
+  userScripts = userScripts.filter(s => s.id !== id);
+  saveUserScripts();
+  renderScripts(currentFilter);
+  showToast('🗑️ Скрипт удалён');
+}
+
+// Копирование
+function copyCode(id, btn) {
+  const script = getAllScripts().find(s => s.id === id);
+  if (!script) return;
+  
+  navigator.clipboard.writeText(script.code).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '✓ Скопировано';
+    showToast('Скрипт скопирован в буфер обмена!');
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '📋 Копировать';
+    }, 2000);
+  }).catch(() => {
+    showToast('Не удалось скопировать', true);
+  });
+}
+
+// Скачивание
+function downloadSingle(id) {
+  const script = getAllScripts().find(s => s.id === id);
+  if (!script) return;
+  const blob = new Blob([script.code], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = script.title.replace(/[^a-zа-я0-9]/gi, '_') + '.lua';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 Файл сохранён!');
+}
+
+// Статистика
+function updateStats() {
+  const total = getAllScripts().length;
+  document.getElementById('statScripts').textContent = total;
+  document.getElementById('statUser').textContent = userScripts.length;
+}
+
+// Toast
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.toggle('error', isError);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Анимация счётчиков
+function animateCounters() {
+  document.querySelectorAll('.stat-number[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = Math.floor(current).toLocaleString('ru-RU');
+    }, 20);
+  });
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateCounters();
+      observer.disconnect();
+    }
+  });
+});
+observer.observe(document.querySelector('.stats'));
+
+// Инициализация
+renderScripts();
+updateStats();
+</script>
+
+</body>
+</html>
